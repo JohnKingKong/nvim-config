@@ -16,7 +16,7 @@ My personal Neovim setup, built on [LazyVim](https://github.com/LazyVim/LazyVim)
 - **Merge conflicts, mostly auto-resolved.** [`albus-conflictius.nvim`](https://github.com/johnkingkong/albus-conflictius.nvim) — my own plugin — watches the repo for conflicts and pops up a dashboard the moment one appears; its "magic wand" auto-resolves hunks where only one side actually changed, leaving a guided accept-ours/accept-theirs view for the rest.
 - **PR review comments, without the ceremony.** [`the-grapevine.nvim`](https://github.com/JohnKingKong/the-grapevine.nvim) — my own plugin — a read-only, grouped-by-file view of the current branch's open PR's review comments (resolved and unresolved), jump straight to the code a comment refers to.
 - **A visual DB browser.** [`vim-dadbod-ui`](https://github.com/kristijanhusak/vim-dadbod-ui) (on [`vim-dadbod`](https://github.com/tpope/vim-dadbod)) — browse MongoDB collections in a tree, click one to see its documents, write and run raw `mongosh`-shell queries in the same buffer. Requires `mongosh` on PATH; connection comes from the `DBUI_URL`/`DBUI_NAME` environment variables, never committed here. Patches in the `List` query template for the `mongodb+srv` scheme (every Atlas connection string), which upstream only registers under plain `mongodb`, leaving `List` blank otherwise.
-- **AI completion.** [`supermaven-nvim`](https://github.com/supermaven-inc/supermaven-nvim).
+- **AI completion, Cursor Tab-style.** GitHub Copilot through Neovim 0.12's built-in inline completion (LazyVim's `ai.copilot-native` extra) for ghost-text suggestions, plus [`sidekick.nvim`](https://github.com/folke/sidekick.nvim) (`ai.sidekick` extra) for Copilot's next-edit suggestions, which propose the next change anywhere in the file. Supermaven's accept / accept-word / dismiss keys are kept on top (`lua/plugins/copilot.lua`). Needs a Copilot seat; sign in once with `:LspCopilotSignIn`.
 - **A patched dashboard.** [`snacks.nvim`](https://github.com/JohnKingKong/snacks.nvim) (a fork — fixes the startup dashboard throwing `Invalid window id` when its window is closed/replaced and something else resizes afterward).
 - **A few UI tweaks:** [gruvbox](https://github.com/ellisonleao/gruvbox.nvim) colorscheme, transparent background, scroll animation disabled.
 
@@ -29,7 +29,7 @@ git clone https://github.com/johnkingkong/nvim-config.git ~/.config/nvim
 nvim
 ```
 
-Requires Neovim >= 0.9. Lazy.nvim bootstraps and installs every plugin on first launch.
+Requires Neovim >= 0.12 (for the native Copilot inline completion). Lazy.nvim bootstraps and installs every plugin on first launch, and Mason installs `copilot-language-server`. Then run `:LspCopilotSignIn` once to connect your GitHub Copilot seat.
 
 A sibling [NvChad](https://nvchad.com) profile lives at `~/.config/nvim-nvchad`,
 fully isolated via `NVIM_APPNAME` (separate config/data/state/cache, zero
@@ -57,11 +57,12 @@ to launch it instead of `nvim`. It mirrors most of the plugins below;
 | [the-grapevine.nvim](https://github.com/JohnKingKong/the-grapevine.nvim) | Read-only, grouped-by-file PR review comment viewer |
 | [vim-dadbod-ui](https://github.com/kristijanhusak/vim-dadbod-ui) | Visual database browser (MongoDB) |
 | [conform.nvim](https://github.com/stevearc/conform.nvim) | Format-on-save (Biome for TS/JS/JSON) |
-| [supermaven-nvim](https://github.com/supermaven-inc/supermaven-nvim) | AI completion |
+| [copilot-language-server](https://www.npmjs.com/package/@github/copilot-language-server) | GitHub Copilot inline suggestions (native `vim.lsp.inline_completion`, via the `ai.copilot-native` extra) |
+| [sidekick.nvim](https://github.com/folke/sidekick.nvim) | Copilot next-edit suggestions (via the `ai.sidekick` extra) |
 | [snacks.nvim](https://github.com/JohnKingKong/snacks.nvim) | LazyVim UI toolkit (fork: fixes dashboard crash on window resize after close) |
 | [gruvbox.nvim](https://github.com/ellisonleao/gruvbox.nvim) | Colorscheme |
 
-Plus the [LazyVim](https://github.com/LazyVim/LazyVim) extras: `neo-tree`, `lang.json`, `lang.markdown`, `lang.typescript` (+Biome).
+Plus the [LazyVim](https://github.com/LazyVim/LazyVim) extras: `ai.copilot-native`, `ai.sidekick`, `neo-tree`, `lang.json`, `lang.markdown`, `lang.typescript` (+Biome).
 
 ---
 
@@ -74,6 +75,15 @@ Beyond [LazyVim's defaults](https://www.lazyvim.org/keymaps):
 | `<leader>as` | n, v | Send buffer/selection context to Claude Code |
 | `<leader>ca` | n | Approve a pending Claude Code file edit (only bound inside the review's diff windows) |
 | `<leader>cd` | n | Diff current unsaved buffer against disk (`DiffOrig`) — or deny a pending Claude Code edit, when inside the review's diff windows |
+| `<Tab>` | n, i | Jump to / apply Copilot's next-edit suggestion, else accept the inline suggestion |
+| `<C-a>` | i | Accept the whole Copilot suggestion |
+| `<C-j>` | i | Accept the next word of the Copilot suggestion |
+| `<C-]>` | i | Dismiss the Copilot suggestion (back as soon as you type again or leave insert mode) |
+| `<M-]>` / `<M-[>` | i, n | Next / previous Copilot suggestion |
+| `<leader>uN` | n | Toggle Copilot next-edit suggestions |
+| `<D-v>` | n, v, i, c, t | Paste from the system clipboard (Cmd+V in Neovide; replaces the selection in visual mode) |
+| `<C-v>` | i, c | Paste from the system clipboard (normal-mode `<C-v>` stays visual-block) |
+| `<D-c>` | v | Copy to the system clipboard |
 | `<leader>f/` | n | Live grep, scoped to a chosen file glob |
 | `<leader>go` | n | Open Octo (GitHub PRs/issues) |
 | `<leader>gp` | n | List pull requests |
