@@ -6,7 +6,7 @@ My personal Neovim setup, built on [LazyVim](https://github.com/LazyVim/LazyVim)
 
 ## Highlights
 
-- **Claude Code, reviewed before it writes.** [`claudecode.nvim`](https://github.com/JohnKingKong/claudecode.nvim) (a fork — `openDiff` is deliberately not registered, so the IDE connection is used purely for sending buffer/selection context, never for reviewing edits) integrates Claude Code as a terminal session. [`claude-reviewer.nvim`](https://github.com/johnkingkong/claude-reviewer.nvim) — my own plugin — intercepts every file edit Claude proposes and forces a native Neovim diff review before it touches disk, regardless of what the IDE connection is doing.
+- **Claude Code, reviewed before it writes.** [`claudecode.nvim`](https://github.com/JohnKingKong/claudecode.nvim) (a fork — `openDiff` is deliberately not registered, so the IDE connection is used purely for sending buffer/selection context, never for reviewing edits) integrates Claude Code as a terminal session. [`claude-reviewer.nvim`](https://github.com/johnkingkong/claude-reviewer.nvim) — my own plugin — intercepts every file edit Claude proposes and forces a native Neovim diff review before it touches disk, regardless of what the IDE connection is doing or which terminal Claude Code runs in.
 - **Package installs, checked before they land.** [`impostor-pkg.nvim`](https://github.com/johnkingkong/impostor-pkg.nvim) — my own plugin — scans `package.json` changes and pending npm/pnpm/yarn installs for risky dependencies, and can block `:Lazy`/package-manager installs above a configurable risk threshold.
 - **GitHub, without leaving the editor.** [`octo.nvim`](https://github.com/pwntester/octo.nvim) for browsing and reviewing pull requests, [`diffview.nvim`](https://github.com/sindrets/diffview.nvim) for a proper side-by-side diff view.
 - **Search scoped to a file glob.** [`globular-telescope.nvim`](https://github.com/johnkingkong/globular-telescope.nvim) — my own Telescope extension — adds a dropdown of filetype presets (or a typed inline glob) on top of `live_grep`, WebStorm-"Find in Files"-style.
@@ -72,8 +72,8 @@ Beyond [LazyVim's defaults](https://www.lazyvim.org/keymaps):
 | Key | Mode | Action |
 |---|---|---|
 | `<leader>as` | n, v | Send buffer/selection context to Claude Code |
-| `<leader>ca` | n | Approve a pending Claude Code file edit (only bound inside an active review tab) |
-| `<leader>cd` | n | Diff current unsaved buffer against disk (`DiffOrig`) — or deny a pending Claude Code edit, when inside an active review tab |
+| `<leader>ca` | n | Approve a pending Claude Code file edit (only bound inside the review's diff windows) |
+| `<leader>cd` | n | Diff current unsaved buffer against disk (`DiffOrig`) — or deny a pending Claude Code edit, when inside the review's diff windows |
 | `<leader>f/` | n | Live grep, scoped to a chosen file glob |
 | `<leader>go` | n | Open Octo (GitHub PRs/issues) |
 | `<leader>gp` | n | List pull requests |

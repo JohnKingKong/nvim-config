@@ -112,3 +112,34 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     end
   end,
 })
+
+-- Save modified file buffers whenever Neovim loses focus (Neovide, or a
+-- terminal that reports focus events). Switching to Claude Code then leaves
+-- no unsaved buffers behind: Claude reads your latest code, and
+-- claude-reviewer's post-edit reload (which skips modified buffers) can
+-- refresh every file. LazyVim's own FocusGained checktime reloads on return.
+-- Skips unnamed/special/read-only buffers, and anything shown in a diff
+-- window, so an in-progress claude-reviewer review is never written mid-way.
+vim.api.nvim_create_autocmd("FocusLost", {
+  desc = "Save modified file buffers on focus lost",
+  callback = function()
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      local bo = vim.bo[buf]
+      local in_diff = vim.iter(vim.fn.win_findbuf(buf)):any(function(w)
+        return vim.wo[w].diff
+      end)
+      if
+        bo.modified
+        and bo.buftype == ""
+        and bo.modifiable
+        and not bo.readonly
+        and vim.api.nvim_buf_get_name(buf) ~= ""
+        and not in_diff
+      then
+        vim.api.nvim_buf_call(buf, function()
+          vim.cmd("silent! update")
+        end)
+      end
+    end
+  end,
+})
